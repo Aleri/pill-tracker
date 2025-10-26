@@ -13,6 +13,8 @@ export function getThemeColors(scheme: 'light' | 'dark') {
       'primary-fg': 'rgb(255, 255, 255)', // --primary-fg: 255 255 255
       'header-bg': 'rgb(255, 255, 255)', // --header-bg: 255 255 255
       'header-fg': 'rgb(17, 24, 39)',     // --header-fg: 17 24 39
+      'theme-sun': 'rgb(248, 213, 76)',   // --theme-sun: 248 213 76
+      'theme-moon': 'rgb(59, 130, 246)',  // --theme-moon: 59 130 246
     },
     dark: {
       bg: 'rgb(30, 42, 40)',              // --bg: 30 42 40 (Deep teal gray)
@@ -23,6 +25,8 @@ export function getThemeColors(scheme: 'light' | 'dark') {
       'primary-fg': 'rgb(30, 42, 40)',   // --primary-fg: 30 42 40 (Deep teal gray)
       'header-bg': 'rgb(30, 42, 40)',    // --header-bg: 30 42 40 (Deep teal gray)
       'header-fg': 'rgb(226, 232, 240)',  // --header-fg: 226 232 240 (Soft white)
+      'theme-sun': 'rgb(248, 213, 76)',   // --theme-sun: 248 213 76 (same in both themes)
+      'theme-moon': 'rgb(59, 130, 246)',  // --theme-moon: 59 130 246 (same in both themes)
     }
   };
 

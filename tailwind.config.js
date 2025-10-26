@@ -19,6 +19,8 @@ module.exports = {
         'primary-fg': 'rgb(var(--primary-fg) / <alpha-value>)',
         'header-bg': 'rgb(var(--header-bg) / <alpha-value>)',
         'header-fg': 'rgb(var(--header-fg) / <alpha-value>)',
+        'theme-sun': 'rgb(var(--theme-sun) / <alpha-value>)',
+        'theme-moon': 'rgb(var(--theme-moon) / <alpha-value>)',
       },
     },
   },

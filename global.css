@@ -12,11 +12,13 @@
   --primary-fg: 255 255 255;
   --header-bg: 255 255 255; /* white */
   --header-fg: 17 24 39;    /* zinc-900 */
+  --theme-sun: 248 213 76;   /* #f8d54c - Sun icon color */
+  --theme-moon: 59 130 246;  /* #3b82f6 - Moon icon color */
 }
 
 /* Dark tokens */
 .dark {
-  --bg: 30 42 40;              /* Deep teal gray #1E2A28 */
+  --bg: 30 42 40;             /* Deep teal gray #1E2A28 */
   --fg: 226 232 240;            /* Soft white #E2E8F0 */
   --card: 37 51 48;             /* Slightly lighter teal gray #253330 */
   --border: 148 163 184;        /* Muted gray #94A3B8 */
@@ -24,4 +26,6 @@
   --primary-fg: 30 42 40;       /* Deep teal gray for contrast */
   --header-bg: 30 42 40;        /* Deep teal gray #1E2A28 */
   --header-fg: 226 232 240;     /* Soft white #E2E8F0 */
+  --theme-sun: 248 213 76;       /* #f8d54c - Sun icon color (same in both themes) */
+  --theme-moon: 59 130 246;      /* #3b82f6 - Moon icon color (same in both themes) */
 }

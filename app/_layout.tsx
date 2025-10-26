@@ -24,22 +24,21 @@ function ThemedStack() {
         name="index"
         options={{
           title: "Pill Tracker",
+          headerLeft: () => null,
           headerRight: () => (
-            <View className="flex-row items-center">
-              <HeaderThemeToggle />
-              <Link href="/manage" asChild>
+            <View className="flex-row items-center gap-3 mr-4">
+              <Link href="/history" asChild>
                 <Pressable className="px-3 py-1">
-                  <Text className="font-semibold text-fg">Manage</Text>
+                  <Text className="font-semibold text-header-fg">History</Text>
                 </Pressable>
               </Link>
+              <Link href="/manage" asChild>
+                <Pressable className="px-3 py-1">
+                  <Text className="font-semibold text-header-fg">Manage</Text>
+                </Pressable>
+              </Link>
+              <HeaderThemeToggle />
             </View>
-          ),
-          headerLeft: () => (
-            <Link href="/history" asChild>
-              <Pressable className="px-3 py-1">
-                <Text className="font-semibold text-fg">History</Text>
-              </Pressable>
-            </Link>
           ),
         }}
       />

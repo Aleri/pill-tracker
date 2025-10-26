@@ -1,3 +1,4 @@
+import { FontAwesome } from "@expo/vector-icons";
 import * as SecureStore from "expo-secure-store";
 import * as SystemUI from "expo-system-ui";
 import { useColorScheme as useNativeWindScheme } from "nativewind";
@@ -9,13 +10,13 @@ import React, {
   useMemo,
   useState
 } from "react";
-import { Platform, Pressable, Text, useColorScheme as useRNColorScheme } from "react-native";
+import { Platform, Pressable, useColorScheme as useRNColorScheme } from "react-native";
 
-export type ThemePref = "system" | "light" | "dark";
+export type ThemePref = "light" | "dark";
 type Ctx = {
   pref: ThemePref;                    // user’s choice
   setPref: (p: ThemePref) => void;
-  cyclePref: () => void;              // System → Dark → Light → System
+  cyclePref: () => void;              // Light → Dark → Light
   scheme: "light" | "dark";           // resolved scheme the UI is using
   hydrated: boolean;                  // preference loaded from storage
 };
@@ -32,14 +33,14 @@ async function getPrefFromStorage(): Promise<ThemePref | null> {
     console.log('22222222 here', window.localStorage?.getItem(THEME_KEY));
     try {
       const v = window.localStorage?.getItem(THEME_KEY);
-      if (v === "light" || v === "dark" || v === "system") return v;
+      if (v === "light" || v === "dark") return v;
     } catch {}
     return null;
   }
 
   try {
     const v = await SecureStore.getItemAsync(THEME_KEY);
-    if (v === "light" || v === "dark" || v === "system") return v;
+    if (v === "light" || v === "dark") return v;
   } catch {}
   return null;
 }
@@ -62,7 +63,7 @@ async function setPrefInStorage(value: ThemePref) {
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const rnScheme = useRNColorScheme();             // device setting
   const { setColorScheme } = useNativeWindScheme(); // control NativeWind
-  const [pref, setPref] = useState<ThemePref>("system");
+  const [pref, setPref] = useState<ThemePref>("light");
   const [hydrated, setHydrated] = useState(false);
 
   // Load saved preference (SSR-safe)
@@ -86,14 +87,14 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   // Resolve actual scheme shown
   const scheme: "light" | "dark" = useMemo(
-    () => (pref === "system" ? (rnScheme === "dark" ? "dark" : "light") : pref),
-    [pref, rnScheme]
+    () => pref,
+    [pref]
   );
 
   // Tell NativeWind which scheme to render
   useEffect(() => {
-    setColorScheme(pref === "system" ? "system" : scheme);
-  }, [pref, scheme, setColorScheme]);
+    setColorScheme(scheme);
+  }, [scheme, setColorScheme]);
 
   // Keep OS root background in sync to avoid flashes
   useEffect(() => {
@@ -103,7 +104,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   }, [scheme]);
 
   const cyclePref = useCallback(
-    () => setPref((p) => (p === "system" ? "dark" : p === "dark" ? "light" : "system")),
+    () => setPref((p) => (p === "dark" ? "light" : "dark")),
     []
   );
 
@@ -123,10 +124,18 @@ export function useThemePref() {
 
 export function HeaderThemeToggle() {
   const { pref, cyclePref } = useThemePref();
-  const label = pref === "system" ? "System" : pref === "dark" ? "Dark" : "Light";
+
   return (
-    <Pressable onPress={cyclePref} className="px-3 py-1 rounded-2xl border">
-      <Text className="font-semibold">{label}</Text>
+    <Pressable 
+      onPress={cyclePref} 
+      className="p-2 rounded-2xl"
+      accessibilityLabel="Toggle theme"
+    >
+      <FontAwesome 
+        name={pref === "dark" ? "moon-o" : "sun-o"} 
+        size={20} 
+        color={pref === "dark" ? "#3b82f6" : "#f8d54cdb"} // Lighter blue for moon, lighter yellow for sun
+      />
     </Pressable>
   );
 }
