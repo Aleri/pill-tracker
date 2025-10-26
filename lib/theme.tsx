@@ -122,6 +122,11 @@ export function useThemePref() {
   return ctx;
 }
 
+export function useThemeClass() {
+  const { scheme } = useThemePref();
+  return scheme === 'dark' ? 'dark' : '';
+}
+
 export function HeaderThemeToggle() {
   const { pref, cyclePref } = useThemePref();
 

@@ -8,6 +8,7 @@ import { useCallback } from "react";
 import { FlatList, RefreshControl, Text, View } from "react-native";
 // import Screen from "../components/Screen";
 import { SupplementRow } from "../components/SupplementRow";
+import { useThemeClass } from "../lib/theme";
 
 import {
   type Supplement,
@@ -20,6 +21,7 @@ import {
 
 export default function Home() {
   const db = useSQLiteContext();
+  const themeClass = useThemeClass();
   const [supps, setSupps] = useState<Supplement[]>([]);
   const [todayMap, setTodayMap] = useState<Record<number, boolean>>({});
   const [todayTimes, setTodayTimes] = useState<Record<number, number | null>>({}); // NEW
@@ -62,7 +64,7 @@ export default function Home() {
   };
 
   return (
-    <View className="flex-1 bg-bg">
+    <View className={`flex-1 bg-bg ${themeClass}`}>
       {supps.length === 0 ? (
         <View className="flex-1 items-center justify-center p-6">
           <Text className="text-center text-base text-fg">

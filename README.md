@@ -101,6 +101,30 @@ logs (
 )
 ```
 
+## 🎨 Theming Architecture
+
+The app uses **NativeWind** (Tailwind for React Native) together with Expo's new architecture to deliver a consistent light/dark experience. Key pieces:
+
+- **Design tokens** live in [`global.css`](global.css). We define parallel light/dark variable sets (`--bg`, `--fg`, `--card`, etc.) plus dedicated theme toggle accents (`--theme-sun`, `--theme-moon`). Switching between themes is simply swapping the root class between `:root` and `.dark`, which updates every tokenized color.
+
+- **Tailwind bindings** are declared in [`tailwind.config.js`](tailwind.config.js). Each token is mapped to a utility (`bg-bg`, `text-fg`, `text-theme-sun/60`, …). This lets any component opt into the design system via familiar Tailwind semantics while still supporting opacity modifiers.
+
+- **Runtime theme orchestration** happens in [`lib/theme.tsx`](lib/theme.tsx). The `ThemeProvider` stores the user's preference (`light | dark`) in Expo SecureStore (with web falling back to `localStorage`), keeps NativeWind in sync through `setColorScheme`, and updates the OS background with `SystemUI.setBackgroundColorAsync` to avoid flashes on launch. Two hooks expose the state:
+  - `useThemePref()` gives access to the preference, resolved scheme, and `cyclePref()` toggle (used by the header button). Icons are rendered with `@expo/vector-icons/FontAwesome` so they work across native and web.
+  - `useThemeClass()` returns either `"dark"` or `""`. Screens (e.g. `app/index.tsx`) append that class name to a top-level `View`, which makes NativeWind apply the correct token set for all nested utilities.
+
+- **Navigation integration** happens in [`app/_layout.tsx`](app/_layout.tsx). We resolve header colors with `getThemeColors(scheme)` and feed them to Expo Router's `Stack` options so the navigation chrome follows the active theme. Header controls also append the theme class to ensure text utilities read the right tokens.
+
+- **Component usage** sticks to functional, declarative patterns—color is never hard-coded. For example, list rows rely on `bg-card`, `text-fg/60`, etc., so adding a new color token or adjusting the palette is as simple as editing `global.css` and letting Tailwind regenerate.
+
+**Extending the system:** add new CSS variables (light + dark), map them in `tailwind.config.js`, and consume via Tailwind classes. If a component needs the raw color value (e.g. for imperative APIs) it should import `getThemeColors(scheme)` or call `useThemePref()` and read from the returned map. This keeps every layer—infrastructure, navigation, and UI—using the same source of truth.
+
+### Theme Toggle Icons
+
+- We rely on `FontAwesome` icons from `@expo/vector-icons` for the header toggle (`sun-o` / `moon-o`). Expo bundles these vector fonts, so they work uniformly on iOS, Android, and web without extra linking.
+- Icon colors are driven by the same token system: `--theme-sun` / `--theme-moon` (exposed as `text-theme-sun`, `text-theme-moon` utilities) so any accent changes flow through the design tokens.
+- The toggle logic still lives in `HeaderThemeToggle`, which swaps icons based on `pref === "dark"` and persists the choice through `useThemePref()`. Any future toggles (e.g., toolbar, settings) can reuse the same hook + tokens for consistent visuals.
+
 ## 🛠️ Development
 
 ### Available Scripts

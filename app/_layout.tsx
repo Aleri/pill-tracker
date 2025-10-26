@@ -11,6 +11,7 @@ import { HeaderThemeToggle, ThemeProvider, useThemePref } from "../lib/theme";
 function ThemedStack() {
   const { scheme } = useThemePref();
   const colors = getThemeColors(scheme);
+  const themeClass = scheme === "dark" ? "dark" : "";
 
   return (
     <Stack
@@ -26,7 +27,7 @@ function ThemedStack() {
           title: "Pill Tracker",
           headerLeft: () => null,
           headerRight: () => (
-            <View className="flex-row items-center gap-3 mr-4">
+            <View className={`flex-row items-center gap-3 mr-4 ${themeClass}`}>
               <Link href="/history" asChild>
                 <Pressable className="px-3 py-1">
                   <Text className="font-semibold text-header-fg">History</Text>
