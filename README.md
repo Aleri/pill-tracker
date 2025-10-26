@@ -1,50 +1,152 @@
-# Welcome to your Expo app 👋
+# 💊 Pill Tracker
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A modern, cross-platform mobile app for tracking daily supplement intake. Built with React Native, Expo, and SQLite for a seamless offline experience.
 
-## Get started
+## ✨ Features
 
-1. Install dependencies
+- **📱 Cross-platform**: Runs on iOS, Android, and Web
+- **🔥 Streak Tracking**: Monitor consecutive days for each supplement
+- **⏰ Time Tracking**: Record when supplements were taken
+- **📊 30-day History**: View your supplement intake history
+- **🌙 Dark/Light Theme**: Automatic theme switching with manual override
+- **💾 Offline First**: All data stored locally with SQLite
+- **🎨 Modern UI**: Clean, intuitive interface with NativeWind styling
 
+## 🚀 Quick Start
+
+### Prerequisites
+- Node.js (v18 or later)
+- npm or yarn
+- Expo Go app on your mobile device (optional)
+
+### Installation
+
+1. **Install dependencies**
    ```bash
    npm install
    ```
 
-2. Start the app
-
+2. **Start the development server**
    ```bash
    npx expo start
    ```
 
-In the output, you'll find options to open the app in a
+3. **Run the app**
+   - **Mobile**: Scan the QR code with Expo Go (iOS/Android)
+   - **iOS Simulator**: Press `i` in terminal
+   - **Android Emulator**: Press `a` in terminal  
+   - **Web**: Press `w` in terminal
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## 📱 How to Use
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+### Getting Started
+1. **Add Supplements**: Tap "Manage" → Add supplements like "Vitamin D", "Multivitamin", etc.
+2. **Track Daily Intake**: On the home screen, tap supplements to mark as taken/not taken
+3. **View History**: Check the "History" tab to see your 30-day intake log
+4. **Customize Theme**: Use the theme toggle to switch between light/dark modes
 
-## Get a fresh project
+### App Screens
+- **🏠 Home**: Main dashboard showing all supplements with take/taken status and streaks
+- **⚙️ Manage**: Add new supplements or delete existing ones
+- **📈 History**: View the last 30 days of supplement intake
 
-When you're ready, run:
+## 🏗️ Tech Stack
 
-```bash
-npm run reset-project
+- **Framework**: React Native with Expo
+- **Language**: TypeScript
+- **Styling**: NativeWind (Tailwind CSS for React Native)
+- **Database**: SQLite (expo-sqlite)
+- **Navigation**: Expo Router (file-based routing)
+- **Date Handling**: date-fns
+- **State Management**: React hooks (useState, useEffect)
+- **Theme**: Custom theme system with SecureStore persistence
+
+## 📁 Project Structure
+
+```
+app/                    # Expo Router pages
+├── _layout.tsx        # Root layout with navigation
+├── index.tsx          # Home screen
+├── manage.tsx         # Manage supplements
+└── history.tsx        # History view
+
+components/             # Reusable components
+├── Screen.tsx         # Base screen wrapper
+└── SupplementRow.tsx  # Individual supplement display
+
+lib/                   # Core logic
+├── db.ts             # Database operations & types
+├── dates.ts          # Date formatting utilities
+└── theme.tsx         # Theme management
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## 🗄️ Database Schema
 
-## Learn more
+```sql
+-- Supplements table
+supplements (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL UNIQUE,
+  color TEXT
+)
 
-To learn more about developing your project with Expo, look at the following resources:
+-- Daily logs table  
+logs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  supplement_id INTEGER NOT NULL,
+  date TEXT NOT NULL,           -- YYYY-MM-DD format
+  taken_at INTEGER NOT NULL,   -- Unix timestamp
+  UNIQUE (supplement_id, date),
+  FOREIGN KEY (supplement_id) REFERENCES supplements(id) ON DELETE CASCADE
+)
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## 🛠️ Development
 
-## Join the community
+### Available Scripts
+```bash
+npm start          # Start Expo development server
+npm run android    # Start on Android emulator
+npm run ios        # Start on iOS simulator  
+npm run web        # Start web version
+npm run lint       # Run ESLint
+```
 
-Join our community of developers creating universal apps.
+### Development Tips
+- **Hot Reload**: Changes automatically refresh the app
+- **Debugging**: Shake device or press `Cmd+D` (iOS) / `Cmd+M` (Android) for dev menu
+- **Database**: Check terminal for migration logs and database operations
+- **Theme**: Theme preferences persist across app restarts
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## 🎨 Customization
+
+The app uses a custom design system with CSS custom properties:
+- **Colors**: Defined in `global.css` with light/dark variants
+- **Components**: Reusable components in `/components`
+- **Styling**: NativeWind classes throughout the app
+
+## 📦 Build & Deploy
+
+### Development Build
+```bash
+npx expo run:ios     # Build for iOS
+npx expo run:android # Build for Android
+```
+
+### Production Build
+```bash
+npx expo build:ios     # Build iOS app
+npx expo build:android # Build Android app
+```
+
+## 🤝 Contributing
+
+This project follows functional programming principles and uses:
+- Pure functions for data operations
+- Immutable state updates
+- TypeScript for type safety
+- Clean separation of concerns
+
+## 📄 License
+
+Private project - All rights reserved.

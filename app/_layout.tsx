@@ -1,24 +1,62 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import 'react-native-reanimated';
+// app/_layout.tsx
+import { Link, Stack } from "expo-router";
+import { SQLiteProvider } from "expo-sqlite";
+import { Suspense } from "react";
+import { Pressable, Text, View } from "react-native";
+import "../global.css";
+import { getThemeColors } from "../lib/colors";
+import { migrate } from "../lib/db";
+import { HeaderThemeToggle, ThemeProvider, useThemePref } from "../lib/theme";
 
-import { useColorScheme } from '@/hooks/use-color-scheme';
-
-export const unstable_settings = {
-  anchor: '(tabs)',
-};
-
-export default function RootLayout() {
-  const colorScheme = useColorScheme();
+function ThemedStack() {
+  const { scheme } = useThemePref();
+  const colors = getThemeColors(scheme);
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
-      </Stack>
-      <StatusBar style="auto" />
+    <Stack
+      screenOptions={{
+        headerTitleStyle: { fontWeight: "700" },
+        headerStyle: { backgroundColor: colors['header-bg'] },
+        headerTintColor: colors['header-fg'],
+      }}
+    >
+      <Stack.Screen
+        name="index"
+        options={{
+          title: "Pill Tracker",
+          headerRight: () => (
+            <View className="flex-row items-center">
+              <HeaderThemeToggle />
+              <Link href="/manage" asChild>
+                <Pressable className="px-3 py-1">
+                  <Text className="font-semibold text-fg">Manage</Text>
+                </Pressable>
+              </Link>
+            </View>
+          ),
+          headerLeft: () => (
+            <Link href="/history" asChild>
+              <Pressable className="px-3 py-1">
+                <Text className="font-semibold text-fg">History</Text>
+              </Pressable>
+            </Link>
+          ),
+        }}
+      />
+      <Stack.Screen name="history" options={{ title: "History" }} />
+      <Stack.Screen name="manage" options={{ title: "Manage" }} />
+    </Stack>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <ThemeProvider>
+      <Suspense fallback={<Text style={{ padding: 16 }}>Loading database…</Text>}>
+        <SQLiteProvider databaseName="pilltr.db" onInit={migrate} useSuspense>
+          <ThemedStack />
+        </SQLiteProvider>
+      </Suspense>
     </ThemeProvider>
   );
 }
