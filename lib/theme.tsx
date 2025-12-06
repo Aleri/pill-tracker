@@ -158,7 +158,6 @@ export function useThemePref() {
 
 export function useThemeClass() {
   const { scheme } = useThemePref();
-  if (Platform.OS !== "web") return "";
   return scheme === "dark" ? "dark" : "";
 }
 

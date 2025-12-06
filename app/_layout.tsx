@@ -12,6 +12,7 @@ function ThemedStack() {
   const router = useRouter();
   const { scheme } = useThemePref();
   const colors = getThemeColors(scheme);
+  const themeClass = scheme === "dark" ? "dark" : "";
 
   return (
     <Stack
@@ -27,7 +28,7 @@ function ThemedStack() {
           title: "Pill Tracker",
           headerLeft: () => null,
           headerRight: () => (
-            <View className={`flex-row items-center gap-3 mr-4`}>
+            <View className={`flex-row items-center gap-3 mr-4 ${themeClass}`}>
               <Pressable
                 onPress={() => router.push("/history")}
                 className="px-3 py-1"
