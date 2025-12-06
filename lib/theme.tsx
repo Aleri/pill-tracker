@@ -8,47 +8,51 @@ import React, {
   useContext,
   useEffect,
   useMemo,
-  useState
+  useState,
 } from "react";
 import { Platform, Pressable, useColorScheme as useRNColorScheme } from "react-native";
+import { getThemeColors } from "./colors";
 
 export type ThemePref = "light" | "dark";
+type PrefSource = "system" | "user";
 type Ctx = {
-  pref: ThemePref;                    // user’s choice
+  pref: ThemePref; // user’s choice (or system when no override)
   setPref: (p: ThemePref) => void;
-  cyclePref: () => void;              // Light → Dark → Light
-  scheme: "light" | "dark";           // resolved scheme the UI is using
-  hydrated: boolean;                  // preference loaded from storage
+  cyclePref: () => void; // Light ↔ Dark manual toggle
+  scheme: "light" | "dark"; // resolved scheme the UI is using
+  hydrated: boolean; // preference loaded from storage
 };
 
 const THEME_KEY = "theme.pref.v1";
 const ThemeCtx = createContext<Ctx | null>(null);
 
-/** Platform+SSR safe key-value accessors */
-async function getPrefFromStorage(): Promise<ThemePref | null> {
-  // During SSR there is no window or native modules
-  if (typeof window === "undefined") return null;
+const normalizeScheme = (value: "light" | "dark" | null | undefined): ThemePref =>
+  value === "dark" ? "dark" : "light";
 
+async function getPrefFromStorage(): Promise<ThemePref | null> {
   if (Platform.OS === "web") {
-    console.log('22222222 here', window.localStorage?.getItem(THEME_KEY));
+    if (typeof window === "undefined") return null;
     try {
-      const v = window.localStorage?.getItem(THEME_KEY);
-      if (v === "light" || v === "dark") return v;
+      const stored = window.localStorage?.getItem(THEME_KEY);
+      if (stored === "light" || stored === "dark") {
+        return stored;
+      }
     } catch {}
     return null;
   }
 
   try {
     const v = await SecureStore.getItemAsync(THEME_KEY);
-    if (v === "light" || v === "dark") return v;
+    if (v === "light" || v === "dark") {
+      return v;
+    }
   } catch {}
   return null;
 }
 
 async function setPrefInStorage(value: ThemePref) {
-  if (typeof window === "undefined") return;
-
   if (Platform.OS === "web") {
+    if (typeof window === "undefined") return;
     try {
       window.localStorage?.setItem(THEME_KEY, value);
     } catch {}
@@ -61,56 +65,86 @@ async function setPrefInStorage(value: ThemePref) {
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const rnScheme = useRNColorScheme();             // device setting
+  const rnScheme = useRNColorScheme(); // device setting
   const { setColorScheme } = useNativeWindScheme(); // control NativeWind
-  const [pref, setPref] = useState<ThemePref>("light");
+  const [pref, setPrefState] = useState<ThemePref>("light");
+  const [prefSource, setPrefSource] = useState<PrefSource>("system");
   const [hydrated, setHydrated] = useState(false);
 
-  // Load saved preference (SSR-safe)
+  const applyPref = useCallback((value: ThemePref, source: PrefSource) => {
+    setPrefSource(source);
+    setPrefState(value);
+  }, []);
+
+  // Load saved preference or fallback to the current OS scheme
   useEffect(() => {
-    let mounted = true;
+    let active = true;
     (async () => {
       const saved = await getPrefFromStorage();
-      if (mounted && saved) setPref(saved);
+      if (!active) return;
+      if (saved) {
+        applyPref(saved, "user");
+      } else {
+        applyPref(normalizeScheme(rnScheme), "system");
+      }
       setHydrated(true);
     })();
     return () => {
-      mounted = false;
+      active = false;
     };
-  }, []);
+  }, [applyPref, rnScheme]);
 
-  // Persist when it changes (SSR-safe)
+  // Follow OS changes while the user hasn’t chosen a manual override
   useEffect(() => {
     if (!hydrated) return;
-    setPrefInStorage(pref);
-  }, [pref, hydrated]);
+    if (prefSource !== "system") return;
+    const next = normalizeScheme(rnScheme);
+    if (next !== pref) {
+      applyPref(next, "system");
+    }
+  }, [applyPref, hydrated, pref, prefSource, rnScheme]);
 
-  // Resolve actual scheme shown
-  const scheme: "light" | "dark" = useMemo(
-    () => pref,
-    [pref]
-  );
+  // Persist only explicit user selections
+  useEffect(() => {
+    if (!hydrated) return;
+    if (prefSource !== "user") return;
+    setPrefInStorage(pref);
+  }, [pref, hydrated, prefSource]);
+
+  const scheme: "light" | "dark" = pref;
+
+  // Apply `.dark` to <html> on web so CSS variables update there too
+  useEffect(() => {
+    if (Platform.OS !== "web" || typeof document === "undefined") return;
+    const root = document.documentElement;
+    root.classList.toggle("dark", scheme === "dark");
+  }, [scheme]);
 
   // Tell NativeWind which scheme to render
   useEffect(() => {
+    if (!hydrated) return;
     setColorScheme(scheme);
-  }, [scheme, setColorScheme]);
+  }, [hydrated, scheme, setColorScheme]);
 
   // Keep OS root background in sync to avoid flashes
   useEffect(() => {
-    SystemUI.setBackgroundColorAsync(scheme === "dark" ? "black" : "white").catch(
-      () => {}
-    );
+    SystemUI.setBackgroundColorAsync(scheme === "dark" ? "black" : "white").catch(() => {});
   }, [scheme]);
 
-  const cyclePref = useCallback(
-    () => setPref((p) => (p === "dark" ? "light" : "dark")),
-    []
+  const setPref = useCallback(
+    (value: ThemePref) => {
+      applyPref(value, "user");
+    },
+    [applyPref]
   );
+
+  const cyclePref = useCallback(() => {
+    applyPref(pref === "dark" ? "light" : "dark", "user");
+  }, [applyPref, pref]);
 
   const value = useMemo(
     () => ({ pref, setPref, cyclePref, scheme, hydrated }),
-    [pref, scheme, cyclePref, hydrated]
+    [pref, setPref, cyclePref, scheme, hydrated]
   );
 
   return <ThemeCtx.Provider value={value}>{children}</ThemeCtx.Provider>;
@@ -124,22 +158,26 @@ export function useThemePref() {
 
 export function useThemeClass() {
   const { scheme } = useThemePref();
-  return scheme === 'dark' ? 'dark' : '';
+  if (Platform.OS !== "web") return "";
+  return scheme === "dark" ? "dark" : "";
 }
 
 export function HeaderThemeToggle() {
-  const { pref, cyclePref } = useThemePref();
+  const { pref, scheme, cyclePref } = useThemePref();
+  const colors = useMemo(() => getThemeColors(scheme), [scheme]);
 
   return (
-    <Pressable 
-      onPress={cyclePref} 
+    <Pressable
+      onPress={cyclePref}
       className="p-2 rounded-2xl"
       accessibilityLabel="Toggle theme"
+      accessibilityHint="Cycles between light and dark themes"
+      hitSlop={12}
     >
-      <FontAwesome 
-        name={pref === "dark" ? "moon-o" : "sun-o"} 
-        size={20} 
-        color={pref === "dark" ? "#3b82f6" : "#f8d54cdb"} // Lighter blue for moon, lighter yellow for sun
+      <FontAwesome
+        name={pref === "dark" ? "moon-o" : "sun-o"}
+        size={20}
+        color={pref === "dark" ? colors["theme-moon"] : colors["theme-sun"]}
       />
     </Pressable>
   );

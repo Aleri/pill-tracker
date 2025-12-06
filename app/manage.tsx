@@ -8,7 +8,7 @@ import {
   TextInput,
   View
 } from "react-native";
-// import Screen from "../components/Screen";
+import Screen from "../components/Screen";
 import {
   addSupplement,
   deleteSupplement,
@@ -33,7 +33,7 @@ export default function Manage() {
   }, [db]); // re-fetch if db instance changes
 
   return (
-    <View className="flex-1 p-4 gap-3 bg-bg">
+    <Screen className="p-4 gap-3">
       <View className="flex-row items-center gap-2">
         <TextInput
           value={name}
@@ -77,6 +77,6 @@ export default function Manage() {
           </View>
         )}
       />
-    </View>
+    </Screen>
   );
 }

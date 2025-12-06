@@ -1,14 +1,11 @@
 // app/index.tsx
 import { useSQLiteContext } from "expo-sqlite";
 import { useState } from "react";
-// NEW imports
-// NEW imports
 import { useFocusEffect } from "expo-router"; // you can also import from '@react-navigation/native'
 import { useCallback } from "react";
 import { FlatList, RefreshControl, Text, View } from "react-native";
-// import Screen from "../components/Screen";
+import Screen from "../components/Screen";
 import { SupplementRow } from "../components/SupplementRow";
-import { useThemeClass } from "../lib/theme";
 
 import {
   type Supplement,
@@ -21,7 +18,6 @@ import {
 
 export default function Home() {
   const db = useSQLiteContext();
-  const themeClass = useThemeClass();
   const [supps, setSupps] = useState<Supplement[]>([]);
   const [todayMap, setTodayMap] = useState<Record<number, boolean>>({});
   const [todayTimes, setTodayTimes] = useState<Record<number, number | null>>({}); // NEW
@@ -47,11 +43,11 @@ export default function Home() {
   };
 
   useFocusEffect(
-  useCallback(() => {
-    load();
-    // no cleanup needed; returning nothing is fine here
-  }, [db]) // refetch if the db instance changes
-);
+    useCallback(() => {
+      load();
+      // no cleanup needed; returning nothing is fine here
+    }, [db]) // refetch if the db instance changes
+  );
 
   const handleToggle = async (id: number) => {
     const newState = await toggleTodayTaken(db, id);
@@ -64,7 +60,7 @@ export default function Home() {
   };
 
   return (
-    <View className={`flex-1 bg-bg ${themeClass}`}>
+    <Screen>
       {supps.length === 0 ? (
         <View className="flex-1 items-center justify-center p-6">
           <Text className="text-center text-base text-fg">
@@ -87,6 +83,6 @@ export default function Home() {
           )}
         />
       )}
-    </View>
+    </Screen>
   );
 }

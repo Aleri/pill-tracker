@@ -1,5 +1,5 @@
 // app/_layout.tsx
-import { Link, Stack } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import { SQLiteProvider } from "expo-sqlite";
 import { Suspense } from "react";
 import { Pressable, Text, View } from "react-native";
@@ -9,9 +9,9 @@ import { migrate } from "../lib/db";
 import { HeaderThemeToggle, ThemeProvider, useThemePref } from "../lib/theme";
 
 function ThemedStack() {
+  const router = useRouter();
   const { scheme } = useThemePref();
   const colors = getThemeColors(scheme);
-  const themeClass = scheme === "dark" ? "dark" : "";
 
   return (
     <Stack
@@ -27,17 +27,23 @@ function ThemedStack() {
           title: "Pill Tracker",
           headerLeft: () => null,
           headerRight: () => (
-            <View className={`flex-row items-center gap-3 mr-4 ${themeClass}`}>
-              <Link href="/history" asChild>
-                <Pressable className="px-3 py-1">
-                  <Text className="font-semibold text-header-fg">History</Text>
-                </Pressable>
-              </Link>
-              <Link href="/manage" asChild>
-                <Pressable className="px-3 py-1">
-                  <Text className="font-semibold text-header-fg">Manage</Text>
-                </Pressable>
-              </Link>
+            <View className={`flex-row items-center gap-3 mr-4`}>
+              <Pressable
+                onPress={() => router.push("/history")}
+                className="px-3 py-1"
+                accessibilityRole="button"
+                accessibilityLabel="Go to history"
+              >
+                <Text className="font-semibold text-header-fg">History</Text>
+              </Pressable>
+              <Pressable
+                onPress={() => router.push("/manage")}
+                className="px-3 py-1"
+                accessibilityRole="button"
+                accessibilityLabel="Go to manage supplements"
+              >
+                <Text className="font-semibold text-header-fg">Manage</Text>
+              </Pressable>
               <HeaderThemeToggle />
             </View>
           ),

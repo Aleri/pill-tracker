@@ -1,7 +1,7 @@
 import { useSQLiteContext } from "expo-sqlite";
 import { useEffect, useState } from "react";
 import { FlatList, Text, View } from "react-native";
-// import View from "../components/View";
+import Screen from "../components/Screen";
 import { pretty } from "../lib/dates";
 import { last30Days } from "../lib/db";
 
@@ -18,7 +18,7 @@ export default function History() {
   }, [db]);
 
   return (
-    <View className="flex-1 bg-bg">
+    <Screen>
       <FlatList
         data={rows}
         keyExtractor={(it) => it.date}
@@ -34,6 +34,6 @@ export default function History() {
           </View>
         )}
       />
-    </View>
+    </Screen>
   );
 }
